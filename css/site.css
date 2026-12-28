@@ -1,0 +1,74 @@
+/* Shell styles: the page, the canvas frame, the arrows, the grain. Scene-only styles live in each scene folder. */
+
+:root {
+  color-scheme: light;
+  --bg: #f2efe9;          /* page and ground colour (scenes read the stage background for their ground) */
+  --ink: #1d1d1f;
+  --muted: #5b6a73;
+  --accent: #22476b;
+  --focus: #c9760f;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16.5px/1.6 'IM Fell DW Pica', Georgia, serif;
+  overflow-x: clip;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 16px; }
+.frame { width: min(62vw, 1000px); min-width: min(100%, 320px); }
+.stage-wrap { position: relative; }
+@media (max-width: 700px) { .frame { width: 100%; } }
+
+.credit { font-size: 15px; line-height: 1.2; margin: 0 0 6px; }
+.credit a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.credit a:hover { color: var(--accent); }
+
+/* the canvas box every scene draws into */
+.stage {
+  position: relative; width: 100%; aspect-ratio: 438 / 285;
+  background: var(--bg); overflow: hidden; touch-action: manipulation;
+  transition: opacity .22s ease;
+}
+.stage.is-leaving { opacity: 0; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: blur(.7px); }
+.stage.raw canvas { filter: none; }
+.stage-note { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; margin: 0; }
+
+/* strip under the canvas: each scene fills it (or leaves it empty) */
+.below { position: relative; z-index: 6; }
+
+/* left / right arrows, beside the canvas */
+.nav {
+  position: absolute; top: 50%; translate: 0 -50%; z-index: 7;
+  width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
+  background: transparent; color: var(--ink); opacity: .55;
+  display: grid; place-items: center; transition: opacity .2s, transform .2s;
+}
+.nav:hover { opacity: 1; }
+.nav svg { width: 22px; height: 22px; }
+.nav.prev { left: -60px; }
+.nav.next { right: -60px; }
+.nav.prev:hover { transform: translateX(-3px); }
+.nav.next:hover { transform: translateX(3px); }
+.nav[hidden] { display: none; }
+@media (max-width: 860px) {   /* not enough room beside the canvas: sit on its edges */
+  .nav { background: color-mix(in srgb, var(--bg) 80%, transparent); opacity: .85; }
+  .nav.prev { left: 6px; }
+  .nav.next { right: 6px; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* film grain over the whole page (texture made in js/lib/grain.js) */
+.grain {
+  position: fixed; inset: 0; z-index: 5; pointer-events: none;
+  background-size: 256px 256px; image-rendering: pixelated;
+  mix-blend-mode: soft-light; opacity: .12;
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
