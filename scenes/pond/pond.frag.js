@@ -213,6 +213,13 @@ void main() {
 
     col = mix(col, bodyCol, 1.0 - smoothstep(-aa, aa, body));
     col = mix(col, beakCol, 1.0 - smoothstep(-aa, aa, beak));
+    if (!mallard) {
+      // thin outline just OUTSIDE the white duck's silhouette (body + head + tail + beak), colour #13191e
+      float outer = min(min(body, tail), beak);
+      float ow = max(2.0 / u_res.y, 0.0024);                             // thin: about 1–1.5 screen pixels
+      float ring = smoothstep(-aa * 0.5, aa * 0.5, outer) * (1.0 - smoothstep(ow, ow + aa, outer));
+      col = mix(col, vec3(0.073, 0.097, 0.117), 0.85 * ring);
+    }
     duckD = min(duckD, min(min(body, beak), feet));
   }
 
