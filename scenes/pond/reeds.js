@@ -31,15 +31,15 @@ function makeReeds() {
     }
   };
   const [px, py] = pond;
-  // denser than before: clusters every ~0.05–0.12 along each edge, most spots filled, 3–6 blades each
-  const DENSITY = 0.85;                        // 0..1: chance a spot along the shore gets a clump
-  for (let x = -px + 0.03; x < px - 0.02; x += 0.05 + rnd(x * 50) * 0.07) {
-    if (rnd(x * 13) < DENSITY) cluster(x, py, 1, 0.08, 0.18, 3 + Math.floor(rnd(x * 7) * 3));
-    if (rnd(x * 17) < DENSITY) cluster(x + 0.025, -py, 1, 0.10, 0.22, 3 + Math.floor(rnd(x * 11) * 4));
+  // clusters every ~0.07–0.17 along each edge, about half the spots filled, 2–4 blades each
+  const DENSITY = 0.55;                        // 0..1: chance a spot along the shore gets a clump
+  for (let x = -px + 0.03; x < px - 0.02; x += 0.07 + rnd(x * 50) * 0.1) {
+    if (rnd(x * 13) < DENSITY) cluster(x, py, 1, 0.08, 0.18, 2 + Math.floor(rnd(x * 7) * 3));
+    if (rnd(x * 17) < DENSITY) cluster(x + 0.025, -py, 1, 0.10, 0.22, 2 + Math.floor(rnd(x * 11) * 3));
   }
-  for (let y = -py + 0.05; y < py - 0.03; y += 0.05 + rnd(y * 31) * 0.06) {
-    if (rnd(y * 19) < DENSITY) cluster(-px, y, 1, 0.07, 0.15, 3 + Math.floor(rnd(y * 3) * 3));
-    if (rnd(y * 23) < DENSITY) cluster(px, y, 1, 0.07, 0.15, 3 + Math.floor(rnd(y * 5) * 3));
+  for (let y = -py + 0.05; y < py - 0.03; y += 0.07 + rnd(y * 31) * 0.08) {
+    if (rnd(y * 19) < DENSITY) cluster(-px, y, 1, 0.07, 0.15, 2 + Math.floor(rnd(y * 3) * 3));
+    if (rnd(y * 23) < DENSITY) cluster(px, y, 1, 0.07, 0.15, 2 + Math.floor(rnd(y * 5) * 3));
   }
 
 }
