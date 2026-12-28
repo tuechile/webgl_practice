@@ -4,7 +4,7 @@ export function createSim() {
   let pond = [0.5, 0.36], W = 1, H = 1;
 
 const ducks = [[-0.25, 0.08, 0.1], [-0.12, 0.07, -0.2], [0.18, -0.15, 2.9]].map(([x, y, a]) => ({x, y, a, s: 0.5, kind: 0}));
-const MAX_DUCKS = 16, SLOTS = 32;   // 16 swimming, plus up to 16 resting on the bank
+const MAX_DUCKS = 16, SLOTS = 32;   // 16 swimming, plus room for ducks on their way out
 const MAX = 12;
 let crumbs = [];                                   // up to 12 floating at once; each has 8 bits
 const drops = new Float32Array(MAX * 3).fill(-99);  // ring buffer of splashes for the shader
@@ -36,20 +36,14 @@ function stepDucks(dt, t) {
 
   ducks.forEach((d, i) => {
     if (d.leaving) {
-      // climb out of the water onto the bank above the pond and stay there (inside the canvas)
-      const bankY = pond[1] + 0.035, topY = 0.5 - 0.035, sideX = W / H / 2 - 0.05;
-      if (d.spot == null) d.spot = [(Math.random() - 0.5) * 2 * sideX * 0.9, bankY + Math.random() * (topY - bankY)];
-      const dx = d.spot[0] - d.x, dy = d.spot[1] - d.y, dd = Math.hypot(dx, dy);
-      if (dd > 0.01) {                               // walking to its spot
-        d.a += angDiff(Math.atan2(dy, dx), d.a) * Math.min(1, dt * 3);
-        const v = Math.min(0.06, 0.01 + dd);
-        d.x += Math.cos(d.a) * v * dt; d.y += Math.sin(d.a) * v * dt;
-        d.s += (1 - d.s) * Math.min(1, dt * 2);
-      } else {                                       // arrived: potter about now and then
-        d.s += (0.2 - d.s) * Math.min(1, dt * 2);
-        if (Math.random() < dt * 0.15) d.spot = [Math.max(-sideX, Math.min(sideX, d.x + (Math.random() - 0.5) * 0.15)),
-                                                  Math.max(bankY, Math.min(topY, d.y + (Math.random() - 0.5) * 0.05))];
+      // swim out through the nearest shore and slip out of view under the pond's edge (the shader hides it)
+      if (d.exit == null) {
+        const toSide = pond[0] - Math.abs(d.x), toEnd = pond[1] - Math.abs(d.y);
+        d.exit = toSide < toEnd ? (d.x < 0 ? Math.PI : 0) : (d.y < 0 ? -Math.PI / 2 : Math.PI / 2);
       }
+      d.a += angDiff(d.exit, d.a) * Math.min(1, dt * 2.5);
+      d.x += Math.cos(d.a) * 0.07 * dt; d.y += Math.sin(d.a) * 0.07 * dt;
+      d.s += (1 - d.s) * Math.min(1, dt * 2);
       return;
     }
     const bx = d.x + Math.cos(d.a) * 0.045, by = d.y + Math.sin(d.a) * 0.045;   // beak tip
@@ -105,6 +99,11 @@ function stepDucks(dt, t) {
       }
     }
   });
+  // gone past the shore (fully hidden by the pond mask): remove
+  for (let i = ducks.length - 1; i >= 0; i--) {
+    const d = ducks[i];
+    if (d.leaving && (Math.abs(d.x) > pond[0] + 0.07 || Math.abs(d.y) > pond[1] + 0.07)) ducks.splice(i, 1);
+  }
   for (let i = 0; i < ducks.length; i++) for (let j = i + 1; j < ducks.length; j++) {   // don't overlap
     const a = ducks[i], b = ducks[j], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1;
     if (dd < 0.085) { const push = (0.085 - dd) * 0.5; a.x -= dx / dd * push; a.y -= dy / dd * push; b.x += dx / dd * push; b.y += dy / dd * push; }
@@ -112,12 +111,9 @@ function stepDucks(dt, t) {
 }
 
 function addDuck(kind, T) {
-  // pond full? the oldest duck that's still swimming climbs out and rests on the bank
+  // pond full? the oldest swimmer heads for the shore and swims out of view
   const staying = ducks.filter(d => !d.leaving);
-  if (ducks.length >= SLOTS) {                    // pond AND bank are full: the oldest duck on the bank waddles home
-    const i = ducks.findIndex(d => d.leaving); if (i >= 0) ducks.splice(i, 1);
-  }
-  if (staying.length >= MAX_DUCKS) staying[0].leaving = true;   // oldest swimmer climbs out onto the bank
+  if (staying.length >= MAX_DUCKS) staying[0].leaving = true;   // pond full: the oldest swimmer swims off out of view
   const x = (Math.random() - 0.5) * Math.min(0.5, pond[0]), y = -pond[1] + 0.07;
   ducks.push({x, y, a: Math.PI / 2 + (Math.random() - 0.5) * 0.7, s: 1, kind});
   splash(x, y, T);

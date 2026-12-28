@@ -146,10 +146,6 @@ void main() {
     col = mix(col, vec3(0.62, 0.52, 0.38), min(cover, 0.6));             // muted, see-through brown
   }
 
-  // POND MASK first, so ducks walking out onto the ground are drawn on top of it
-  float mask = 1.0 - smoothstep(-0.02, 0.012, edge);
-  col = mix(u_bg, col, mask);
-
   // 4. DUCKS: shadow, tail, body, beak
   float duckD = 1e3;
   for (int i = 0; i < 32; i++) {
@@ -215,8 +211,10 @@ void main() {
     duckD = min(duckD, min(min(body, beak), feet));
   }
 
-  // 5. (the pond mask was applied before the ducks)
-  vec3 c = col;
+  // 5. POND MASK: everything above, ducks included, only shows on the water.
+  //    A duck that swims past the shore slips out of view under the edge.
+  float mask = 1.0 - smoothstep(-0.02, 0.012, edge);
+  vec3 c = mix(u_bg, col, mask);
 
   // 6. GRAIN: one random value per pixel, stronger on the water
   float g = hash(gl_FragCoord.xy) - 0.5;
