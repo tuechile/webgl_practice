@@ -26,7 +26,7 @@ function makeReeds() {
       const [rx, ry] = intoPond(x + (rnd(k) - 0.5) * 0.025, y, 0.012 + rnd(k + 11) * 0.02);
       reeds.push({
         x: rx, y: ry, h: hMin + rnd(k + 9) * (hMax - hMin),
-        lean: (rnd(k + 3) - 0.5) * 0.5, cat: rnd(k + 5) > 0.45, ph: rnd(k + 7) * 6.28, up, w: 1.7 + rnd(k + 13) * 0.9
+        lean: (rnd(k + 3) - 0.5) * 0.5, cat: rnd(k + 5) > 0.45, ph: rnd(k + 7) * 6.28, up, w: 0.85 + rnd(k + 13) * 0.45
       });
     }
   };

@@ -174,6 +174,12 @@ void main() {
     float wingShade = smoothstep(0.003, 0.024, abs(lq.y)) * wingArea;                              // 0 on the spine -> 1 at the edge
     white *= 1.0 - 0.2 * wing;
     white = mix(white, vec3(0.55, 0.56, 0.58), 0.22 * wingShade);
+    // head shadow on the body: the head's circle, nudged away from the light (down-right on screen),
+    // only where it lands on the body, not on the head itself
+    vec2 hq = toDuck(v - vec2(0.005, -0.006), D.z);
+    float headShadow = 1.0 - smoothstep(-0.005, 0.007, length(hq - vec2(0.03, 0.0)) - 0.0125);
+    headShadow *= smoothstep(-0.001, 0.004, length(lq - vec2(0.03, 0.0)) - 0.0125);
+    white *= 1.0 - 0.2 * headShadow;
     float light = 0.86 + 0.14 * smoothstep(-0.03, 0.03, dot(v, vec2(-0.707, 0.707)));
 
     vec3 bodyCol = white, beakCol = vec3(0.95, 0.66, 0.20), tailCol = vec3(0.42, 0.43, 0.45);
@@ -182,8 +188,7 @@ void main() {
       float headD = length(lq - vec2(0.03, 0.0)) - 0.0125;
       vec3 m = vec3(0.70, 0.69, 0.66);                                                   // grey flanks
       float wings = (1.0 - smoothstep(0.011, 0.016, abs(lq.y))) * (1.0 - smoothstep(0.004, 0.012, lq.x));
-      m = mix(m, vec3(0.50, 0.45, 0.39), wings);                                        // darker back
-      m = mix(m, vec3(0.42, 0.27, 0.20), smoothstep(0.006, 0.013, lq.x));               // chestnut chest
+      m = mix(m, vec3(0.52, 0.52, 0.53), wings);                                        // darker grey back
       m = mix(m, vec3(0.93, 0.93, 0.90), 1.0 - smoothstep(0.0011, 0.0024, abs(lq.x - 0.0175)));  // white neck ring
       vec3 green = mix(vec3(0.10, 0.30, 0.20), vec3(0.20, 0.48, 0.34), smoothstep(-0.01, 0.01, lq.y + lq.x - 0.03)); // a bit of shine
       m = mix(m, green, 1.0 - smoothstep(-aa, aa, headD));
